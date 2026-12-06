@@ -1,0 +1,29 @@
+name: Build PSP EBOOT.PBP
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build EBOOT.PBP with pspdev/pspdev
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/src" -w /src pspdev/pspdev:latest bash -c '
+            mkdir -p build && cd build &&
+            psp-cmake -DFETCH_SINGLE_HEADERS=ON .. &&
+            make -j$(nproc)
+          '
+
+      - name: Upload EBOOT.PBP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AppleMusicPSP-EBOOT
+          path: build/EBOOT.PBP
+          if-no-files-found: error
